@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>診療状況 管理画面 — さくら眼科</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@300;400&family=Noto+Sans+JP:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --sakura: #e8a0a8;
+    --sakura-light: #f7e0e3;
+    --sakura-dark: #c4717c;
+    --text-main: #2c2c2a;
+    --text-sub: #5f5e5a;
+    --text-hint: #888780;
+    --bg: #fdfcfb;
+    --border: rgba(0,0,0,0.09);
+    --serif: 'Noto Serif JP', serif;
+    --sans: 'Noto Sans JP', sans-serif;
+  }
+  body {
+    font-family: var(--sans);
+    background: var(--bg);
+    color: var(--text-main);
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem;
+  }
+  .card {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 2.5rem;
+    width: 100%;
+    max-width: 420px;
+    box-shadow: 0 8px 40px rgba(0,0,0,0.07);
+  }
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 2rem;
+    font-family: var(--serif);
+    font-size: 1rem;
+    color: var(--text-main);
+    font-weight: 400;
+    letter-spacing: 0.06em;
+  }
+  h2 {
+    font-family: var(--serif);
+    font-size: 1.1rem;
+    font-weight: 400;
+    letter-spacing: 0.06em;
+    color: var(--text-main);
+    margin-bottom: 0.5rem;
+  }
+  .subtitle {
+    font-size: 0.78rem;
+    color: var(--text-hint);
+    margin-bottom: 2rem;
+    letter-spacing: 0.04em;
+  }
+  input[type="password"], input[type="text"] {
+    width: 100%;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 14px;
+    font-size: 0.9rem;
+    font-family: var(--sans);
+    color: var(--text-main);
+    background: var(--bg);
+    outline: none;
+    transition: border-color 0.2s;
+    margin-bottom: 0.8rem;
+  }
+  input:focus { border-color: var(--sakura); }
+  .btn-primary {
+    width: 100%;
+    background: var(--sakura-dark);
+    color: #fff;
+    border: none;
+    border-radius: 20px;
+    padding: 11px;
+    font-size: 0.88rem;
+    font-family: var(--sans);
+    cursor: pointer;
+    letter-spacing: 0.06em;
+    transition: background 0.2s;
+  }
+  .btn-primary:hover { background: #b5636e; }
+  .btn-primary:disabled { background: #ccc; cursor: not-allowed; }
+  .error {
+    font-size: 0.78rem;
+    color: var(--sakura-dark);
+    margin-bottom: 0.8rem;
+    display: none;
+  }
+  .status-options {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+    margin-bottom: 1.4rem;
+  }
+  .status-label {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    cursor: pointer;
+    font-size: 0.88rem;
+    padding: 12px 14px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    transition: border-color 0.15s, background 0.15s;
+  }
+  .status-label:hover { background: var(--sakura-light); border-color: var(--sakura); }
+  .status-label input { accent-color: var(--sakura-dark); }
+  .status-label .label-text { flex: 1; }
+  .status-label .label-time {
+    font-size: 0.75rem;
+    color: var(--text-hint);
+  }
+  .msg-label {
+    font-size: 0.78rem;
+    color: var(--text-hint);
+    display: block;
+    margin-bottom: 6px;
+    letter-spacing: 0.04em;
+  }
+  .success-msg {
+    display: none;
+    background: #eaf6f0;
+    color: #2a7a55;
+    border-radius: 10px;
+    padding: 10px 14px;
+    font-size: 0.82rem;
+    margin-bottom: 1rem;
+    letter-spacing: 0.04em;
+  }
+  .back-link {
+    display: block;
+    text-align: center;
+    margin-top: 1.4rem;
+    font-size: 0.78rem;
+    color: var(--text-hint);
+    text-decoration: none;
+    letter-spacing: 0.04em;
+  }
+  .back-link:hover { color: var(--sakura-dark); }
+  #login-view, #control-view { display: none; }
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="logo">
+    <svg width="24" height="24" viewBox="0 0 28 28" fill="none">
+      <circle cx="14" cy="8" r="4.5" fill="#e8a0a8"/>
+      <circle cx="20.9" cy="11.5" r="4.5" fill="#e8a0a8" opacity=".75"/>
+      <circle cx="20.9" cy="19.5" r="4.5" fill="#e8a0a8" opacity=".6"/>
+      <circle cx="14" cy="23" r="4.5" fill="#e8a0a8" opacity=".75"/>
+      <circle cx="7.1" cy="19.5" r="4.5" fill="#e8a0a8" opacity=".6"/>
+      <circle cx="7.1" cy="11.5" r="4.5" fill="#e8a0a8" opacity=".75"/>
+      <circle cx="14" cy="14.5" r="3" fill="#c4717c"/>
+    </svg>
+    さくら眼科 管理画面
+  </div>
+
+  <!-- ログイン画面 -->
+  <div id="login-view">
+    <h2>管理者ログイン</h2>
+    <p class="subtitle">パスワードを入力してください</p>
+    <input type="password" id="pw-input" placeholder="パスワード" onkeydown="if(event.key==='Enter')login()">
+    <div class="error" id="pw-error">パスワードが違います</div>
+    <button class="btn-primary" onclick="login()">ログイン</button>
+  </div>
+
+  <!-- 操作画面 -->
+  <div id="control-view">
+    <h2>診療状況の変更</h2>
+    <p class="subtitle">現在の状況を選択して「更新する」を押してください</p>
+    <div class="success-msg" id="success-msg">✓ 更新しました</div>
+    <div class="status-options">
+      <label class="status-label">
+        <input type="radio" name="status" value="open">
+        <span class="label-text" style="color:#2a7a55;">● 受付中</span>
+        <span class="label-time">9:30〜12:00 / 16:00〜18:00</span>
+      </label>
+      <label class="status-label">
+        <input type="radio" name="status" value="finished">
+        <span class="label-text" style="color:#666;">● 受付終了</span>
+        <span class="label-time">本日の受付終了</span>
+      </label>
+      <label class="status-label">
+        <input type="radio" name="status" value="morning-only">
+        <span class="label-text" style="color:#9a6010;">● 午前のみ</span>
+        <span class="label-time">9:30〜12:00</span>
+      </label>
+      <label class="status-label">
+        <input type="radio" name="status" value="afternoon-only">
+        <span class="label-text" style="color:#9a6010;">● 午後のみ</span>
+        <span class="label-time">16:00〜18:00</span>
+      </label>
+      <label class="status-label">
+        <input type="radio" name="status" value="closed">
+        <span class="label-text" style="color:#c04040;">● 本日休診</span>
+        <span class="label-time">終日休診</span>
+      </label>
+    </div>
+    <label class="msg-label">追加メッセージ（任意）</label>
+    <input type="text" id="extra-msg" placeholder="例：手術のため午後休診です">
+    <button class="btn-primary" id="update-btn" onclick="updateStatus()">更新する</button>
+    <a href="/" class="back-link">← ホームページに戻る</a>
+  </div>
+</div>
+
+<script>
+// ★ パスワードをここで変更できます
+const PASSWORD = 'sakura2000';
+
+function login() {
+  const pw = document.getElementById('pw-input').value;
+  if (pw === PASSWORD) {
+    document.getElementById('login-view').style.display = 'none';
+    document.getElementById('control-view').style.display = 'block';
+    loadCurrent();
+  } else {
+    document.getElementById('pw-error').style.display = 'block';
+    document.getElementById('pw-input').value = '';
+    document.getElementById('pw-input').focus();
+  }
+}
+
+async function loadCurrent() {
+  try {
+    const res = await fetch('/api/status');
+    if (!res.ok) return;
+    const data = await res.json();
+    const radios = document.querySelectorAll('input[name="status"]');
+    radios.forEach(r => { r.checked = r.value === data.status; });
+    document.getElementById('extra-msg').value = data.message || '';
+  } catch(e) {}
+}
+
+async function updateStatus() {
+  const selected = document.querySelector('input[name="status"]:checked');
+  if (!selected) { alert('状況を選択してください'); return; }
+  const status = selected.value;
+  const message = document.getElementById('extra-msg').value.trim();
+  const btn = document.getElementById('update-btn');
+  btn.disabled = true;
+  btn.textContent = '更新中...';
+  try {
+    const res = await fetch('/api/status', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ status, message })
+    });
+    if (res.ok) {
+      const s = document.getElementById('success-msg');
+      s.style.display = 'block';
+      setTimeout(() => { s.style.display = 'none'; }, 3000);
+    } else {
+      alert('更新に失敗しました。もう一度お試しください。');
+    }
+  } catch(e) {
+    alert('通信エラーが発生しました。');
+  }
+  btn.disabled = false;
+  btn.textContent = '更新する';
+}
+
+// ページ読み込み時にログイン画面を表示
+document.getElementById('login-view').style.display = 'block';
+</script>
+</body>
+</html>
